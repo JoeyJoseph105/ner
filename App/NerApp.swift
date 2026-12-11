@@ -1,0 +1,65 @@
+import SwiftUI
+import WidgetKit
+
+@main
+struct NerApp: App {
+    @StateObject private var model = AppModel()
+
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .environmentObject(model)
+                .task { await model.bootstrap() }
+        }
+    }
+}
+
+@MainActor
+final class AppModel: ObservableObject {
+    @Published var window: ObservanceWindow?
+    @Published var location: UserLocation? = SharedStore.location
+    @Published var profile: ObservanceProfile = SharedStore.profile
+    @Published var streak = Streak.current
+    @Published var todayDone = Streak.isTodayDone
+
+    func bootstrap() async {
+        if location == nil { setLocation(.london) }   // sensible default; change in Profile
+        await refresh(force: false)
+    }
+
+    func setLocation(_ l: UserLocation) {
+        SharedStore.location = l
+        location = l
+        Task { await refresh(force: true) }
+    }
+
+    func setProfile(_ p: ObservanceProfile) {
+        SharedStore.profile = p
+        profile = p
+        Task { await refresh(force: true) }
+    }
+
+    func refresh(force: Bool) async {
+        await ShabbatRepository.refreshIfNeeded(force: force)
+        window = SharedStore.relevantWindow()
+        if let window { await Reminders.schedule(for: SharedStore.windows(), first: window) }
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    func completeToday() {
+        Streak.markToday()
+        streak = Streak.current
+        todayDone = true
+    }
+}
+
+struct RootView: View {
+    var body: some View {
+        TabView {
+            HomeView().tabItem { Label("Home", systemImage: "house.fill") }
+            TehillimLibraryView().tabItem { Label("Tehillim", systemImage: "books.vertical.fill") }
+            ProfileView().tabItem { Label("Profile", systemImage: "person.fill") }
+        }
+        .tint(Theme.gold)
+    }
+}
