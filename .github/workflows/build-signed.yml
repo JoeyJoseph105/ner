@@ -1,0 +1,148 @@
+name: Build signed IPA + install page
+
+# Needs the paid Apple Developer Program. Setup: see SETUP-SIGNED.md.
+# Run manually: Actions tab -> "Build signed IPA + install page" -> Run workflow.
+# Result: (1) an install page on GitHub Pages (open it in Safari on your iPhone, tap Install)
+#         (2) the signed Ner.ipa as a downloadable artifact (for installing over USB-C from Windows).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen and generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Import certificate and provisioning profiles
+        env:
+          P12: ${{ secrets.BUILD_CERT_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.BUILD_CERT_PASSWORD }}
+          PROFILE_APP: ${{ secrets.PROFILE_APP_BASE64 }}
+          PROFILE_WIDGET: ${{ secrets.PROFILE_WIDGET_BASE64 }}
+        run: |
+          set -euo pipefail
+          KC="$RUNNER_TEMP/build.keychain-db"
+          KCPASS="$(uuidgen)"
+          echo "$P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KCPASS" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KCPASS" "$KC"
+          security import "$RUNNER_TEMP/cert.p12" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KCPASS" "$KC"
+          security list-keychain -d user -s "$KC" login.keychain
+          PROFILE_DIR="$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$PROFILE_DIR"
+          i=0
+          for B64 in "$PROFILE_APP" "$PROFILE_WIDGET"; do
+            i=$((i+1))
+            echo "$B64" | base64 --decode > "$RUNNER_TEMP/p$i.mobileprovision"
+            security cms -D -i "$RUNNER_TEMP/p$i.mobileprovision" > "$RUNNER_TEMP/p$i.plist"
+            UUID="$(/usr/libexec/PlistBuddy -c 'Print UUID' "$RUNNER_TEMP/p$i.plist")"
+            cp "$RUNNER_TEMP/p$i.mobileprovision" "$PROFILE_DIR/$UUID.mobileprovision"
+            echo "Installed profile: $(/usr/libexec/PlistBuddy -c 'Print Name' "$RUNNER_TEMP/p$i.plist")"
+          done
+
+      - name: Archive
+        env:
+          TEAM_ID: ${{ secrets.TEAM_ID }}
+        run: |
+          set -o pipefail
+          xcodebuild -project Ner.xcodeproj -scheme Ner -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Ner.xcarchive" archive \
+            DEVELOPMENT_TEAM="$TEAM_ID" 2>&1 | tee "$RUNNER_TEMP/archive.log" | tail -n 40 \
+            || { grep -E "error:" "$RUNNER_TEMP/archive.log" | head -n 40; exit 1; }
+
+      - name: Export ad-hoc IPA
+        env:
+          TEAM_ID: ${{ secrets.TEAM_ID }}
+        run: |
+          set -euo pipefail
+          BUNDLE_ID="$(grep -E 'PRODUCT_BUNDLE_IDENTIFIER: ' project.yml | head -1 | awk '{print $2}')"
+          echo "BUNDLE_ID=$BUNDLE_ID" >> "$GITHUB_ENV"
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>ad-hoc</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>${BUNDLE_ID}</key><string>Ner AdHoc</string>
+              <key>${BUNDLE_ID}.widgets</key><string>Ner Widgets AdHoc</string>
+            </dict>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Ner.xcarchive" \
+            -exportPath "$RUNNER_TEMP/export" -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist"
+          ls -la "$RUNNER_TEMP/export"
+
+      - name: Build install page
+        run: |
+          set -euo pipefail
+          OWNER="$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          REPO="${GITHUB_REPOSITORY#*/}"
+          BASE="https://${OWNER}.github.io/${REPO}"
+          mkdir -p site
+          cp "$RUNNER_TEMP/export/Ner.ipa" site/Ner.ipa
+          cat > site/manifest.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict><key>items</key><array><dict>
+            <key>assets</key><array><dict>
+              <key>kind</key><string>software-package</string>
+              <key>url</key><string>${BASE}/Ner.ipa</string>
+            </dict></array>
+            <key>metadata</key><dict>
+              <key>bundle-identifier</key><string>${BUNDLE_ID}</string>
+              <key>bundle-version</key><string>1.0.${GITHUB_RUN_NUMBER}</string>
+              <key>kind</key><string>software</string>
+              <key>title</key><string>Ner</string>
+            </dict>
+          </dict></array></dict>
+          </plist>
+          PLIST
+          cat > site/index.html <<HTML
+          <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>Install Ner</title>
+          <style>body{font-family:-apple-system,Georgia,serif;background:#FAF7F0;color:#0B1B33;text-align:center;padding:12vh 24px}
+          a{display:inline-block;margin-top:24px;padding:16px 36px;background:#C4A040;color:#fff;border-radius:999px;text-decoration:none;font-size:20px}</style></head>
+          <body><h1>Ner</h1><p>Open this page in Safari on your registered iPhone.</p>
+          <a href="itms-services://?action=download-manifest&url=${BASE}/manifest.plist">Install</a>
+          <p style="margin-top:40px;font-size:13px;opacity:.6">Build ${GITHUB_RUN_NUMBER}</p></body></html>
+          HTML
+
+      - name: Keep the IPA for USB-C install
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ner-signed-ipa
+          path: ${{ runner.temp }}/export/Ner.ipa
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
