@@ -57,7 +57,9 @@ struct RootView: View {
     var body: some View {
         TabView {
             HomeView().tabItem { Label("Home", systemImage: "house.fill") }
-            TehillimLibraryView().tabItem { Label("Tehillim", systemImage: "books.vertical.fill") }
+            SiddurTab().tabItem { Label("Siddur", systemImage: "text.book.closed.fill") }
+            TehillimTab().tabItem { Label("Tehillim", systemImage: "books.vertical.fill") }
+            LearnTab().tabItem { Label("Learn", systemImage: "lightbulb.fill") }
             ProfileView().tabItem { Label("Profile", systemImage: "person.fill") }
         }
         .tint(Theme.gold)
