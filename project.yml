@@ -1,6 +1,6 @@
 name: Ner
 options:
-  bundleIdPrefix: com.yourname        # <-- change to something unique to you
+  bundleIdPrefix: com.shai        # <-- change to something unique to you
   deploymentTarget:
     iOS: "17.0"
 settings:
@@ -26,10 +26,10 @@ targets:
     entitlements:
       path: App/Ner.entitlements
       properties:
-        com.apple.security.application-groups: ["group.com.yourname.ner"]   # <-- must match AppGroup.id
+        com.apple.security.application-groups: ["group.com.shai.ner"]   # <-- must match AppGroup.id
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.yourname.ner
+        PRODUCT_BUNDLE_IDENTIFIER: com.shai.ner
       configs:
         Release:                          # used by the signed workflow (profile names must match the portal)
           CODE_SIGN_STYLE: Manual
@@ -52,10 +52,10 @@ targets:
     entitlements:
       path: Widgets/NerWidgets.entitlements
       properties:
-        com.apple.security.application-groups: ["group.com.yourname.ner"]
+        com.apple.security.application-groups: ["group.com.shai.ner"]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.yourname.ner.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.shai.ner.widgets
       configs:
         Release:
           CODE_SIGN_STYLE: Manual
