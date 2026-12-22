@@ -1,12 +1,12 @@
 name: Ner
 options:
-  bundleIdPrefix: com.shai        # <-- change to something unique to you
+  bundleIdPrefix: com.shai
   deploymentTarget:
     iOS: "17.0"
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    DEVELOPMENT_TEAM: ""              # <-- Xcode: pick your Personal Team once, or put your Team ID here
+    DEVELOPMENT_TEAM: JYWKAZ8D9Y
     CODE_SIGN_STYLE: Automatic
 targets:
   Ner:
@@ -26,12 +26,13 @@ targets:
     entitlements:
       path: App/Ner.entitlements
       properties:
-        com.apple.security.application-groups: ["group.com.shai.ner"]   # <-- must match AppGroup.id
+        com.apple.security.application-groups: ["group.com.shai.ner"]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.shai.ner
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       configs:
-        Release:                          # used by the signed workflow (profile names must match the portal)
+        Release:
           CODE_SIGN_STYLE: Manual
           CODE_SIGN_IDENTITY: "Apple Distribution"
           PROVISIONING_PROFILE_SPECIFIER: "Ner AdHoc"
