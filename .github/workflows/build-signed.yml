@@ -18,6 +18,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Make icon and fetch texts
+        run: |
+          set -euo pipefail
+          python3 tools/make_icon.py App/Assets.xcassets
+          python3 tools/fetch_sefaria.py App/Resources
+          ls -la App/Resources App/Assets.xcassets/AppIcon.appiconset
+
       - name: Install XcodeGen and generate project
         run: |
           set -euo pipefail
