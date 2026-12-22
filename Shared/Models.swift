@@ -2,7 +2,7 @@ import Foundation
 
 /// Single place to change the App Group id (must match project.yml).
 enum AppGroup {
-    static let id = "group.com.yourname.ner"
+    static let id = "group.com.shai.ner"
 }
 
 /// How candle lighting / Havdalah are calculated. Maps onto Hebcal's query parameters.
