@@ -20,8 +20,11 @@ jobs:
 
       - name: Install XcodeGen and generate project
         run: |
-          brew install xcodegen
-          xcodegen generate
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/xg"
+          curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip -o "$RUNNER_TEMP/xg/xcodegen.zip"
+          unzip -q "$RUNNER_TEMP/xg/xcodegen.zip" -d "$RUNNER_TEMP/xg"
+          "$RUNNER_TEMP/xg/xcodegen/bin/xcodegen" generate
 
       - name: Import certificate and provisioning profiles
         env:
@@ -44,55 +47,48 @@ jobs:
           security import "$RUNNER_TEMP/cert.p12" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
           security set-key-partition-list -S apple-tool:,apple: -k "$KCPASS" "$KC"
           security list-keychain -d user -s "$KC" login.keychain
-          PROFILE_DIR="$HOME/Library/MobileDevice/Provisioning Profiles"
-          mkdir -p "$PROFILE_DIR"
-          i=0
-          for B64 in "$PROFILE_APP" "$PROFILE_WIDGET"; do
-            i=$((i+1))
-            echo "$B64" | base64 --decode > "$RUNNER_TEMP/p$i.mobileprovision"
-            security cms -D -i "$RUNNER_TEMP/p$i.mobileprovision" > "$RUNNER_TEMP/p$i.plist"
-            UUID="$(/usr/libexec/PlistBuddy -c 'Print UUID' "$RUNNER_TEMP/p$i.plist")"
-            cp "$RUNNER_TEMP/p$i.mobileprovision" "$PROFILE_DIR/$UUID.mobileprovision"
-            echo "Installed profile: $(/usr/libexec/PlistBuddy -c 'Print Name' "$RUNNER_TEMP/p$i.plist")"
+          echo "$KC" > "$RUNNER_TEMP/kc.txt"
+          echo "$RUNNER_TEMP/kc.txt written"
+          security find-identity -v -p codesigning "$KC"
+          echo "$PROFILE_APP" | base64 --decode > "$RUNNER_TEMP/app.mobileprovision"
+          echo "$PROFILE_WIDGET" | base64 --decode > "$RUNNER_TEMP/widget.mobileprovision"
+          for n in app widget; do
+            security cms -D -i "$RUNNER_TEMP/$n.mobileprovision" > "$RUNNER_TEMP/$n.plist"
+            /usr/libexec/PlistBuddy -x -c 'Print :Entitlements' "$RUNNER_TEMP/$n.plist" > "$RUNNER_TEMP/$n.entitlements"
+            echo "== $n profile: $(/usr/libexec/PlistBuddy -c 'Print Name' "$RUNNER_TEMP/$n.plist")"
+            cat "$RUNNER_TEMP/$n.entitlements"
           done
 
-      - name: Archive
-        env:
-          TEAM_ID: ${{ secrets.TEAM_ID }}
+      - name: Archive (unsigned)
         run: |
           set -o pipefail
           xcodebuild -project Ner.xcodeproj -scheme Ner -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/Ner.xcarchive" archive \
-            DEVELOPMENT_TEAM="$TEAM_ID" 2>&1 | tee "$RUNNER_TEMP/archive.log" | tail -n 40 \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_STYLE=Manual PROVISIONING_PROFILE_SPECIFIER="" 2>&1 | tee "$RUNNER_TEMP/archive.log" | tail -n 40 \
             || { grep -E "error:" "$RUNNER_TEMP/archive.log" | head -n 40; exit 1; }
 
-      - name: Export ad-hoc IPA
-        env:
-          TEAM_ID: ${{ secrets.TEAM_ID }}
+      - name: Sign and package IPA
         run: |
           set -euo pipefail
-          BUNDLE_ID="$(grep -E 'PRODUCT_BUNDLE_IDENTIFIER: ' project.yml | head -1 | awk '{print $2}')"
+          KC="$(cat "$RUNNER_TEMP/kc.txt")"
+          IDENT="$(security find-identity -v -p codesigning "$KC" | grep -m1 'Apple Distribution' | awk '{print $2}')"
+          echo "Signing identity: $IDENT"
+          APP="$RUNNER_TEMP/Ner.xcarchive/Products/Applications/Ner.app"
+          APPEX="$(ls -d "$APP"/PlugIns/*.appex | head -n1)"
+          echo "App: $APP"
+          echo "Extension: $APPEX"
+          cp "$RUNNER_TEMP/widget.mobileprovision" "$APPEX/embedded.mobileprovision"
+          codesign --force --sign "$IDENT" --keychain "$KC" --entitlements "$RUNNER_TEMP/widget.entitlements" --timestamp=none "$APPEX"
+          cp "$RUNNER_TEMP/app.mobileprovision" "$APP/embedded.mobileprovision"
+          codesign --force --sign "$IDENT" --keychain "$KC" --entitlements "$RUNNER_TEMP/app.entitlements" --timestamp=none "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")"
           echo "BUNDLE_ID=$BUNDLE_ID" >> "$GITHUB_ENV"
-          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>method</key><string>ad-hoc</string>
-            <key>teamID</key><string>${TEAM_ID}</string>
-            <key>signingStyle</key><string>manual</string>
-            <key>signingCertificate</key><string>Apple Distribution</string>
-            <key>provisioningProfiles</key>
-            <dict>
-              <key>${BUNDLE_ID}</key><string>Ner AdHoc</string>
-              <key>${BUNDLE_ID}.widgets</key><string>Ner Widgets AdHoc</string>
-            </dict>
-          </dict>
-          </plist>
-          PLIST
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Ner.xcarchive" \
-            -exportPath "$RUNNER_TEMP/export" -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist"
+          mkdir -p "$RUNNER_TEMP/export/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/export/Payload/"
+          (cd "$RUNNER_TEMP/export" && zip -qry Ner.ipa Payload && rm -rf Payload)
           ls -la "$RUNNER_TEMP/export"
 
       - name: Build install page
