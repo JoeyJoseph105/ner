@@ -57,10 +57,10 @@ struct RootView: View {
     var body: some View {
         TabView {
             HomeView().tabItem { Label("Home", systemImage: "house.fill") }
-            TehillimHub().tabItem { Label("Tehillim", systemImage: "books.vertical.fill") }
-            SiddurTab().tabItem { Label("Siddur", systemImage: "text.book.closed.fill") }
-            LearnTab().tabItem { Label("Learn", systemImage: "lightbulb.fill") }
-            ProfileView().tabItem { Label("Profile", systemImage: "person.fill") }
+            TehillimScreen().tabItem { Label("Tehillim", systemImage: "books.vertical.fill") }
+            SiddurScreen().tabItem { Label("Siddur", systemImage: "text.book.closed.fill") }
+            LearnScreen().tabItem { Label("Learn", systemImage: "lightbulb.fill") }
+            ProfileScreen().tabItem { Label("Profile", systemImage: "person.fill") }
         }
         .tint(Theme.gold)
     }
