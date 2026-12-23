@@ -7,6 +7,7 @@ struct NerWidgetBundle: WidgetBundle {
         ShabbatTimesWidget()
         VerseWidget()
         ShabbatVerseWidget()
+        HebrewVerseWidget()
     }
 }
 
@@ -30,6 +31,7 @@ struct ShabbatProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<ShabbatEntry>) -> Void) {
         Task {
+            if SharedStore.location == nil { SharedStore.location = .london }
             await ShabbatRepository.refreshIfNeeded()
             let now = Date()
             let windows = SharedStore.windows()
