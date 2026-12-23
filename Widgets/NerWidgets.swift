@@ -6,6 +6,7 @@ struct NerWidgetBundle: WidgetBundle {
     var body: some Widget {
         ShabbatTimesWidget()
         VerseWidget()
+        ShabbatVerseWidget()
     }
 }
 
