@@ -182,13 +182,13 @@ struct HomeView: View {
                 ForEach(weekDays, id: \.self) { d in
                     let isDone = done.contains(DayInfo.key(d))
                     VStack(spacing: 6) {
-                        Text(d, format: .dateTime.weekday(.narrow)).font(.caption2).foregroundStyle(.secondary)
+                        Text(d, format: .dateTime.weekday(.narrow)).font(.caption2).foregroundStyle(Theme.navy.opacity(0.65))
                         ZStack {
                             Circle().fill(isDone ? Theme.gold : Color.gray.opacity(0.15))
                             if isDone {
                                 Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(.white)
                             } else {
-                                Text(d, format: .dateTime.day()).font(.caption2).foregroundStyle(.secondary)
+                                Text(d, format: .dateTime.day()).font(.caption2).foregroundStyle(Theme.navy.opacity(0.65))
                             }
                         }
                         .frame(width: 34, height: 34)
@@ -265,10 +265,10 @@ struct SessionView: View {
                 }
                 .buttonStyle(.plain)
                 Spacer()
-                Text("\(index + 1) of \(steps.count)").font(.caption).foregroundStyle(.secondary)
+                Text("\(index + 1) of \(steps.count)").font(.caption).foregroundStyle(Theme.navy.opacity(0.65))
             }
             Text(step.titleHebrew).font(.system(size: 36, weight: .bold, design: .serif)).foregroundStyle(Theme.navy)
-            Text(step.title + "  ·  " + step.subtitle).font(.subheadline).foregroundStyle(.secondary)
+            Text(step.title + "  ·  " + step.subtitle).font(.subheadline).foregroundStyle(Theme.navy.opacity(0.65))
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 14) {
@@ -321,7 +321,7 @@ struct ProfileView: View {
                             Image(systemName: "flame.fill").font(.system(size: 34)).foregroundStyle(Theme.gold)
                         }
                         Text("Ner").font(Theme.serif(26, weight: .bold)).foregroundStyle(Theme.navy)
-                        Text(DayInfo.hebrewDate()).font(.caption).foregroundStyle(.secondary)
+                        Text(DayInfo.hebrewDate()).font(.caption).foregroundStyle(Theme.navy.opacity(0.65))
                     }
                     .padding(.top, 8)
 
@@ -371,12 +371,12 @@ struct ProfileView: View {
                         }
                         .buttonStyle(.plain)
                         if let savedMessage {
-                            Text(savedMessage).font(.caption).foregroundStyle(.secondary)
+                            Text(savedMessage).font(.caption).foregroundStyle(Theme.navy.opacity(0.65))
                         }
                     }
 
                     Text("Candle lighting and Havdalah times from Hebcal.com (CC BY 4.0). Texts from Sefaria.org.")
-                        .font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center).padding(.top, 6)
+                        .font(.caption2).foregroundStyle(Theme.navy.opacity(0.65)).multilineTextAlignment(.center).padding(.top, 6)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 30)
@@ -394,17 +394,17 @@ struct ProfileView: View {
                 let f = DateFormatter.clock(model.location?.tzid)
                 HStack {
                     VStack(alignment: .leading) {
-                        Text("Starts").font(.caption).foregroundStyle(.secondary)
+                        Text("Starts").font(.caption).foregroundStyle(Theme.navy.opacity(0.65))
                         Text(f.string(from: w.start)).font(.title3.weight(.semibold)).foregroundStyle(Theme.navy)
                     }
                     Spacer()
                     VStack(alignment: .trailing) {
-                        Text("Ends").font(.caption).foregroundStyle(.secondary)
+                        Text("Ends").font(.caption).foregroundStyle(Theme.navy.opacity(0.65))
                         Text(f.string(from: w.end)).font(.title3.weight(.semibold)).foregroundStyle(Theme.navy)
                     }
                 }
             } else {
-                Text("Loading…").foregroundStyle(.secondary)
+                Text("Loading…").foregroundStyle(Theme.navy.opacity(0.65))
             }
         }
         .cardStyle()
@@ -414,7 +414,7 @@ struct ProfileView: View {
         VStack(spacing: 4) {
             Text(value).font(.system(size: 22, weight: .bold, design: .rounded)).foregroundStyle(Theme.navy)
                 .minimumScaleFactor(0.7).lineLimit(1)
-            Text(label).font(.caption2).foregroundStyle(.secondary)
+            Text(label).font(.caption2).foregroundStyle(Theme.navy.opacity(0.65))
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)
@@ -426,8 +426,8 @@ struct ProfileView: View {
             Image(systemName: icon).foregroundStyle(Theme.gold).frame(width: 28)
             Text(title).foregroundStyle(Theme.navy)
             Spacer()
-            if let detail { Text(detail).font(.subheadline).foregroundStyle(.secondary) }
-            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+            if let detail { Text(detail).font(.subheadline).foregroundStyle(Theme.navy.opacity(0.65)) }
+            Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.navy.opacity(0.65))
         }
         .padding(16)
         .frame(maxWidth: .infinity)
@@ -454,7 +454,7 @@ struct LocationSheet: View {
                         Label("Use my current location", systemImage: "location.fill")
                     }
                     if let msg = locator.message {
-                        Text(msg).font(.footnote).foregroundStyle(.secondary)
+                        Text(msg).font(.footnote).foregroundStyle(Theme.navy.opacity(0.65))
                     }
                 }
                 Section("Search a city") {
