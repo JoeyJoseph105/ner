@@ -25,12 +25,23 @@ enum Hebrew {
 struct ScreenTitle: View {
     let eyebrow: String?
     let title: String
+    var he: String? = nil
+    var inset: Bool = true
+    private var topInset: CGFloat {
+        guard inset else { return 0 }
+        let w = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap { $0.windows }.first { $0.isKeyWindow }
+        return (w?.safeAreaInsets.top ?? 47) + 4
+    }
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             if let eyebrow { Text(eyebrow).font(.caption.weight(.semibold)).foregroundStyle(Theme.gold) }
-            Text(title).font(Theme.serif(34, weight: .bold)).foregroundStyle(Theme.navy)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(title).font(Theme.serif(34, weight: .bold)).foregroundStyle(Theme.navy)
+                if let he { Text(he).font(.system(size: 24, weight: .semibold, design: .serif)).foregroundStyle(Theme.gold) }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, topInset)
     }
 }
 
@@ -213,7 +224,7 @@ struct TehillimScreen: View {
 
     private let categories: [TehillimCategory] = [
         TehillimCategory(name: "Calm & trust", icon: "leaf.fill", colors: [Color(red: 0.35, green: 0.62, blue: 0.55), Color(red: 0.2, green: 0.42, blue: 0.4)], psalms: [23, 91, 121, 131, 16]),
-        TehillimCategory(name: "Strength & protection", icon: "shield.fill", colors: [Color(red: 0.25, green: 0.33, blue: 0.6), Theme.navy], psalms: [27, 46, 91, 121, 3]),
+        TehillimCategory(name: "Strength & protection", icon: "shield.fill", colors: [Color(red: 0.3, green: 0.38, blue: 0.7), Color(red: 0.12, green: 0.17, blue: 0.4)], psalms: [27, 46, 91, 121, 3]),
         TehillimCategory(name: "Hope & comfort", icon: "sun.max.fill", colors: [Theme.amber, Color(red: 0.8, green: 0.45, blue: 0.2)], psalms: [42, 43, 130, 146, 34]),
         TehillimCategory(name: "Gratitude & joy", icon: "heart.fill", colors: [Color(red: 0.85, green: 0.45, blue: 0.5), Color(red: 0.6, green: 0.25, blue: 0.4)], psalms: [100, 103, 118, 136, 150]),
         TehillimCategory(name: "Guidance", icon: "book.fill", colors: [Theme.gold, Color(red: 0.55, green: 0.42, blue: 0.15)], psalms: [1, 19, 25, 32, 119]),
@@ -240,7 +251,7 @@ struct TehillimScreen: View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 16) {
-                    ScreenTitle(eyebrow: "150 psalms", title: "Tehillim").padding(.top, 6)
+                    ScreenTitle(eyebrow: "150 psalms", title: "Tehillim", he: "תהילים").padding(.top, 6)
 
                     Picker("", selection: $tab) {
                         Text("Library").tag(0); Text("Favorites").tag(1)
@@ -304,23 +315,25 @@ struct TehillimScreen: View {
                 }
                 .padding(20)
             }
-            .frame(height: 130)
+            .frame(minHeight: 150)
             .clipShape(RoundedRectangle(cornerRadius: 24))
         }
     }
 
+    private static let heNames: [String: String] = ["Calm & trust": "שלווה ובטחון", "Strength & protection": "עוז והגנה", "Hope & comfort": "תקווה ונחמה", "Gratitude & joy": "הודיה ושמחה", "Guidance": "הדרכה", "Healing": "רפואה"]
     private func tile(_ c: TehillimCategory) -> some View {
         ZStack(alignment: .bottomLeading) {
             LinearGradient(colors: c.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
             Image(systemName: c.icon).font(.system(size: 54)).foregroundStyle(.white.opacity(0.18))
                 .offset(x: 70, y: -22)
             VStack(alignment: .leading, spacing: 6) {
-                Image(systemName: c.icon).font(.title3).foregroundStyle(.white)
+                Image(systemName: c.icon).font(.title3).foregroundStyle(.white).padding(.bottom, 6)
                 Text(c.name).font(.subheadline.weight(.semibold)).foregroundStyle(.white).multilineTextAlignment(.leading)
+                Text(Self.heNames[c.name] ?? "").font(.system(size: 13, design: .serif)).foregroundStyle(.white.opacity(0.85))
             }
             .padding(14)
         }
-        .frame(height: 120)
+        .frame(height: 136)
         .clipShape(RoundedRectangle(cornerRadius: 22))
     }
 
@@ -440,7 +453,7 @@ struct SiddurScreen: View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 14) {
-                    ScreenTitle(eyebrow: "Tefillah", title: "Siddur").padding(.top, 6)
+                    ScreenTitle(eyebrow: "Tefillah", title: "Siddur", he: "סידור").padding(.top, 6)
                     NusachPicker()
 
                     if ContentStore.siddur.isEmpty {
@@ -544,7 +557,7 @@ struct LearnScreen: View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 14) {
-                    ScreenTitle(eyebrow: "Small bites, whenever you have a minute", title: "Learn").padding(.top, 6)
+                    ScreenTitle(eyebrow: "Small bites, whenever you have a minute", title: "Learn", he: "לימוד").padding(.top, 6)
 
                     if model.loading {
                         ProgressView("Loading today's learning…").padding(.top, 40)
@@ -610,7 +623,7 @@ struct ProfileScreen: View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 16) {
-                    ScreenTitle(eyebrow: DayInfo.hebrewDate(), title: "Profile").padding(.top, 6)
+                    ScreenTitle(eyebrow: DayInfo.hebrewDate(), title: "Profile", he: "פרופיל").padding(.top, 6)
 
                     HStack(spacing: 12) {
                         stat("\(model.streak)", "Day streak")
