@@ -52,11 +52,14 @@ struct ReaderScreen: View {
     let en: [String]
     @AppStorage("hebrewVowels") private var vowels = true
     @AppStorage("hebrewSize") private var size = 26.0
+    @AppStorage("speechRate") private var rate = 0.4
     @State private var mode = 2   // 0 Hebrew, 1 English, 2 both
+    @StateObject private var speech = SpeechReader()
 
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
+                ScrollCreditMarker()
                 Picker("Language", selection: $mode) {
                     Text("עברית").tag(0); Text("English").tag(1); Text("Both").tag(2)
                 }
@@ -69,6 +72,28 @@ struct ReaderScreen: View {
                     }
                     .tint(Theme.gold)
                     .padding(.horizontal, 14).padding(.vertical, 8)
+                    .background(Theme.card, in: RoundedRectangle(cornerRadius: 14))
+                }
+
+                if !he.isEmpty {
+                    VStack(spacing: 6) {
+                        HStack(spacing: 12) {
+                            Button { speech.toggle(verses: he, rate: rate) } label: {
+                                Image(systemName: speech.isSpeaking ? "stop.fill" : "play.fill")
+                                    .font(.headline).foregroundStyle(.white)
+                                    .frame(width: 42, height: 42)
+                                    .background(Theme.gold, in: Circle())
+                            }
+                            Image(systemName: "tortoise.fill").foregroundStyle(Theme.navy.opacity(0.6))
+                            Slider(value: $rate, in: 0.2...0.55).tint(Theme.gold)
+                            Image(systemName: "hare.fill").foregroundStyle(Theme.navy.opacity(0.6))
+                        }
+                        Text(speech.missingVoice
+                             ? "No Hebrew voice found. Add one in iPhone Settings, Accessibility, Spoken Content, Voices."
+                             : "Read aloud in \(Pronunciation.current.title) pronunciation. Change it in Settings.")
+                            .font(.caption2).foregroundStyle(Theme.navy.opacity(0.6)).multilineTextAlignment(.center)
+                    }
+                    .padding(.horizontal, 14).padding(.vertical, 10)
                     .background(Theme.card, in: RoundedRectangle(cornerRadius: 14))
                 }
 
@@ -96,11 +121,14 @@ struct ReaderScreen: View {
                     .padding(18)
                     .frame(maxWidth: .infinity)
                     .background(Theme.card, in: RoundedRectangle(cornerRadius: 22))
+                    .overlay(RoundedRectangle(cornerRadius: 22).stroke(Theme.gold, lineWidth: speech.current == i ? 2 : 0))
                     .shadow(color: .black.opacity(0.04), radius: 8, y: 2)
                 }
             }
             .padding(20)
         }
+        .creditsStreakOnScroll()
+        .onDisappear { speech.stop() }
         .background(Theme.cream.ignoresSafeArea())
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
