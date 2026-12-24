@@ -41,7 +41,7 @@ struct GoldButton: ButtonStyle {
 
 struct LightButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(.headline).foregroundStyle(Theme.navy).padding(.vertical, 14).padding(.horizontal, 22)
+        configuration.label.font(.headline).foregroundStyle(Theme.onLight).padding(.vertical, 14).padding(.horizontal, 22)
             .background(Color.white.opacity(configuration.isPressed ? 0.8 : 1), in: Capsule())
     }
 }
@@ -261,7 +261,7 @@ struct SessionView: View {
             HStack {
                 Button { dismiss() } label: {
                     Image(systemName: "xmark").font(.subheadline.weight(.bold)).foregroundStyle(Theme.navy)
-                        .padding(11).background(Color.white, in: Circle())
+                        .padding(11).background(Theme.card, in: Circle())
                 }
                 .buttonStyle(.plain)
                 Spacer()
