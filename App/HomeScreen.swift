@@ -18,6 +18,7 @@ struct HomeScreen: View {
                     heroCard
                     shabbatCard
                     weekCard
+                    PlanLinks()
                     HStack(spacing: 14) {
                         tile("Pray toward Jerusalem", "location.north.line.fill") { showQibla = true }
                         tile("Moment of strength", "bolt.heart.fill") { showMoments = true }
@@ -127,7 +128,7 @@ struct HomeScreen: View {
                         Text(w.parasha.map { "Parashat \($0)" } ?? "Shabbat").font(.subheadline).foregroundStyle(.white.opacity(0.7))
                     }
                     Spacer()
-                    Image(systemName: "moon.stars.fill").font(.title).foregroundStyle(Theme.gold)
+                    Image(systemName: "moon.stars.fill").font(.title).foregroundStyle(Theme.onDark)
                 }
                 HStack(spacing: 12) {
                     timeBlock("Candle lighting", f.string(from: w.start), "flame.fill")
@@ -151,7 +152,7 @@ struct HomeScreen: View {
 
     private func timeBlock(_ title: String, _ time: String, _ icon: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label(title, systemImage: icon).font(.caption).foregroundStyle(Theme.gold)
+            Label(title, systemImage: icon).font(.caption).foregroundStyle(Theme.onDark)
             Text(time).font(.system(size: 30, weight: .semibold, design: .rounded)).foregroundStyle(.white)
         }
         .padding(14)
