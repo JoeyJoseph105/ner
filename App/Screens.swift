@@ -298,7 +298,7 @@ struct TehillimScreen: View {
                 LinearGradient(colors: [Theme.ink, Theme.dusk], startPoint: .topLeading, endPoint: .bottomTrailing)
                 Circle().fill(Theme.gold.opacity(0.35)).frame(width: 180, height: 180).blur(radius: 30).offset(x: 160, y: -40)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("PSALM OF THE DAY").font(.caption2.weight(.bold)).foregroundStyle(Theme.gold)
+                    Text("PSALM OF THE DAY").font(.caption2.weight(.bold)).foregroundStyle(Theme.onDark)
                     Text("Psalm \(todayPsalm)").font(Theme.serif(30, weight: .bold)).foregroundStyle(.white)
                     Text("Read now").font(.subheadline).foregroundStyle(.white.opacity(0.75))
                 }
@@ -467,7 +467,7 @@ struct SiddurScreen: View {
                                     Image(systemName: icon(svc)).font(.system(size: 80)).foregroundStyle(Theme.gold.opacity(0.22))
                                         .offset(x: 220, y: -20)
                                     VStack(alignment: .leading, spacing: 6) {
-                                        Image(systemName: icon(svc)).font(.title2).foregroundStyle(Theme.gold)
+                                        Image(systemName: icon(svc)).font(.title2).foregroundStyle(Theme.onDark)
                                         Text(items.first?.serviceHe ?? "").font(.system(size: 26, weight: .bold, design: .serif)).foregroundStyle(.white)
                                         Text("\(svc)  ·  \(items.count) prayers").font(.subheadline).foregroundStyle(.white.opacity(0.75))
                                     }
@@ -696,7 +696,7 @@ struct ProfileScreen: View {
 
     private var shabbatCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Shabbat", systemImage: "moon.stars.fill").font(.headline).foregroundStyle(Theme.gold)
+            Label("Shabbat", systemImage: "moon.stars.fill").font(.headline).foregroundStyle(Theme.onDark)
             if let w = model.window {
                 let f = DateFormatter.clock(model.location?.tzid)
                 HStack {
