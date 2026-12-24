@@ -115,3 +115,44 @@ except Exception as e:
     print("siddur FAILED:", e)
 print("siddur sections", len(sections))
 (OUT / "siddur.json").write_text(json.dumps(sections, ensure_ascii=False), encoding="utf-8")
+
+# ---------- Other nusachim (Sefard, Edot HaMizrach) ----------
+def other_nusach(slug, index, wants):
+    out = []
+    try:
+        root = get(API + "v2/raw/index/" + index)["schema"]
+        base = root.get("title") or index.replace("_", " ")
+        tops = root.get("nodes", [])
+        for sname, shname, keys in wants:
+            node = None
+            for c in tops:
+                t = (title(c, "en") or "").lower()
+                if any(k in t for k in keys):
+                    node = c
+                    break
+            if not node:
+                print(slug, "missing", sname)
+                continue
+            ntitle = title(node, "en")
+            for lpath, hpath in leaves(node, [], []):
+                ref = ", ".join([base, ntitle] + lpath)
+                he, en = text(ref)
+                if he:
+                    out.append({"service": sname, "serviceHe": shname,
+                                "group": lpath[0] if len(lpath) > 1 else sname,
+                                "title": lpath[-1] if lpath else sname,
+                                "heTitle": hpath[-1] if hpath else shname, "he": he, "en": en})
+                else:
+                    print(slug, "empty", ref)
+                time.sleep(0.15)
+    except Exception as e:
+        print(slug, "FAILED:", e)
+    print(slug, "sections", len(out))
+    (OUT / ("siddur_" + slug + ".json")).write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+
+WANTS = [("Shacharit", "שחרית", ["weekday shacharit"]),
+         ("Minchah", "מנחה", ["weekday mincha"]),
+         ("Maariv", "מעריב", ["weekday maariv", "weekday arvit"]),
+         ("Birkat Hamazon", "ברכת המזון", ["birchat hamazon", "post meal"])]
+other_nusach("sefard", "Siddur_Sefard", WANTS)
+other_nusach("edot", "Siddur_Edot_HaMizrach", WANTS)
