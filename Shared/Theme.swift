@@ -24,6 +24,8 @@ enum Theme {
     }
     static var gold: Color { pick(Color(red: 0.77, green: 0.63, blue: 0.25), Color(red: 0.83, green: 0.69, blue: 0.28), Color(red: 0.0, green: 0.22, blue: 0.72)) }
     /// Main text colour (dark on light themes, light on Night).
+    /// Accent for use on the dark Theme.ink cards (gold is blue in the Zion theme, which vanishes on dark blue).
+    static var onDark: Color { pick(Color(red: 0.83, green: 0.69, blue: 0.28), Color(red: 0.83, green: 0.69, blue: 0.28), Color(red: 0.66, green: 0.80, blue: 1.0)) }
     static var navy: Color { pick(Color(red: 0.04, green: 0.10, blue: 0.20), Color(red: 0.93, green: 0.92, blue: 0.88), Color(red: 0.02, green: 0.12, blue: 0.35)) }
     /// A fixed dark colour for text that sits on white or gold surfaces in every theme.
     static let onLight = Color(red: 0.04, green: 0.10, blue: 0.20)
