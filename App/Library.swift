@@ -21,7 +21,16 @@ struct Psalm: Codable, Identifiable, Hashable {
 }
 
 enum ContentStore {
-    static let siddur: [SiddurSection] = load("siddur")
+    private static var cache: [String: [SiddurSection]] = [:]
+    /// Siddur for the nusach chosen in Settings (falls back to Ashkenaz if that file wasn't bundled).
+    static var siddur: [SiddurSection] {
+        let n = UserDefaults.standard.string(forKey: "nusach") ?? "ashkenaz"
+        if let c = cache[n] { return c }
+        var v: [SiddurSection] = n == "ashkenaz" ? load("siddur") : load("siddur_" + n)
+        if v.isEmpty { v = load("siddur") }
+        cache[n] = v
+        return v
+    }
     static let psalms: [Psalm] = load("tehillim")
 
     private static func load<T: Decodable>(_ name: String) -> [T] {
@@ -83,7 +92,7 @@ struct ReaderView: View {
                 }.pickerStyle(.segmented)
 
                 if he.isEmpty && en.isEmpty {
-                    Text("Nothing to show.").foregroundStyle(.secondary)
+                    Text("Nothing to show.").foregroundStyle(Theme.navy.opacity(0.65))
                 }
                 ForEach(0..<max(he.count, en.count), id: \.self) { i in
                     VStack(spacing: 6) {
@@ -207,7 +216,7 @@ struct ServiceView: View {
                         NavigationLink {
                             ReaderView(title: s.title, he: s.he, en: s.en)
                         } label: {
-                            HStack { Text(s.title); Spacer(); Text(s.heTitle).foregroundStyle(.secondary) }
+                            HStack { Text(s.title); Spacer(); Text(s.heTitle).foregroundStyle(Theme.navy.opacity(0.65)) }
                         }
                     }
                 }
@@ -347,7 +356,7 @@ struct LearnTab: View {
                     ScrollView {
                         VStack(spacing: 12) {
                             Text("Small bites, whenever you have a minute.")
-                                .font(.subheadline).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                                .font(.subheadline).foregroundStyle(Theme.navy.opacity(0.65)).frame(maxWidth: .infinity, alignment: .leading)
                             ForEach(model.items) { it in
                                 NavigationLink {
                                     LiveReaderView(title: it.kind, ref: it.ref)
@@ -356,14 +365,14 @@ struct LearnTab: View {
                                         Image(systemName: icon(it.kind)).font(.title2).foregroundStyle(Theme.gold).frame(width: 34)
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text(it.kind).font(.headline).foregroundStyle(Theme.navy)
-                                            Text(it.value).font(.subheadline).foregroundStyle(.secondary)
+                                            Text(it.value).font(.subheadline).foregroundStyle(Theme.navy.opacity(0.65))
                                         }
                                         Spacer()
-                                        Image(systemName: "chevron.right").foregroundStyle(.secondary)
+                                        Image(systemName: "chevron.right").foregroundStyle(Theme.navy.opacity(0.65))
                                     }.cardStyle()
                                 }
                             }
-                            Text("Texts from Sefaria.org.").font(.caption2).foregroundStyle(.secondary)
+                            Text("Texts from Sefaria.org.").font(.caption2).foregroundStyle(Theme.navy.opacity(0.65))
                         }.padding(20)
                     }
                 }
