@@ -55,24 +55,31 @@ struct ShabbatTimesView: View {
     private var tz: String? { SharedStore.location?.tzid }
 
     var body: some View {
-        guard let w = entry.window else { return AnyView(Text("Open Ner to set your location").font(.caption)) }
+        guard let w = entry.window else { return AnyView(Text("פתחו את נר להגדרת מיקום").font(.caption)) }
         let clock = DateFormatter.clock(tz)
         let active = w.isActive(at: entry.date)
 
         switch family {
         case .accessoryInline:
-            return AnyView(Text(active ? "Havdalah \(clock.string(from: w.end))" : "Candles \(clock.string(from: w.start))"))
+            return AnyView(Text(active ? "הבדלה \(clock.string(from: w.end))" : "הדלקת נרות \(clock.string(from: w.start))"))
         case .accessoryRectangular:
             return AnyView(
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(w.parasha.map { "Shabbat · \($0)" } ?? "Shabbat")
-                        .font(.system(.caption, design: .serif).weight(.semibold))
-                        .lineLimit(1)
-                    Label(clock.string(from: w.start), systemImage: "flame").font(.caption2)
-                    Label(clock.string(from: w.end), systemImage: "moon.stars").font(.caption2)
-                    Text(w.start, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
-                        .font(.system(size: 9)).foregroundStyle(.secondary)
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text(w.parashaHebrew ?? "שבת")
+                        .font(.system(size: 15, weight: .bold, design: .serif))
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                    HStack(spacing: 4) {
+                        Text(clock.string(from: w.start)).font(.system(.callout, design: .rounded).weight(.semibold))
+                        Text("הדלקת נרות").font(.system(size: 11))
+                        Image(systemName: "flame.fill").font(.caption2)
+                    }
+                    HStack(spacing: 4) {
+                        Text(clock.string(from: w.end)).font(.system(.callout, design: .rounded).weight(.semibold))
+                        Text("הבדלה").font(.system(size: 11))
+                        Image(systemName: "moon.stars.fill").font(.caption2)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .trailing)
                 .widgetAccentable()
             )
         default:
@@ -97,8 +104,8 @@ struct ShabbatTimesWidget: Widget {
             ShabbatTimesView(entry: entry)
                 .containerBackground(Theme.cream, for: .widget)
         }
-        .configurationDisplayName("Shabbat times")
-        .description("Candle lighting and Havdalah for your location.")
+        .configurationDisplayName("זמני שבת · Shabbat times")
+        .description("הדלקת נרות והבדלה לפי המיקום שלך.")
         .supportedFamilies([.accessoryRectangular, .accessoryInline, .systemSmall])
     }
 }
@@ -107,11 +114,11 @@ struct ShabbatTimesWidget: Widget {
 
 struct VerseEntry: TimelineEntry {
     let date: Date
-    let verse: Verse
+    let verse: HebrewVerse
 }
 
 struct VerseProvider: TimelineProvider {
-    func placeholder(in context: Context) -> VerseEntry { VerseEntry(date: Date(), verse: VerseBank.all[0]) }
+    func placeholder(in context: Context) -> VerseEntry { VerseEntry(date: Date(), verse: HebrewVerseBank.all[0]) }
     func getSnapshot(in context: Context, completion: @escaping (VerseEntry) -> Void) {
         completion(placeholder(in: context))
     }
@@ -120,7 +127,7 @@ struct VerseProvider: TimelineProvider {
         let start = Calendar.current.dateInterval(of: .hour, for: Date())?.start ?? Date()
         let entries = (0..<24).compactMap { h -> VerseEntry? in
             guard let d = Calendar.current.date(byAdding: .hour, value: h, to: start) else { return nil }
-            return VerseEntry(date: d, verse: VerseBank.verse(at: d))
+            return VerseEntry(date: d, verse: HebrewVerseBank.verse(at: d))
         }
         completion(Timeline(entries: entries, policy: .atEnd))
     }
@@ -131,14 +138,16 @@ struct VerseView: View {
     let entry: VerseEntry
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(entry.verse.text)
-                .font(.system(family == .accessoryRectangular ? .caption : .body, design: .serif))
-                .minimumScaleFactor(0.7)
-                .lineLimit(family == .accessoryRectangular ? 4 : 6)
-            Text("• \(entry.verse.ref)").font(.system(size: 9)).foregroundStyle(.secondary)
+        VStack(alignment: .trailing, spacing: 3) {
+            Text(entry.verse.he)
+                .font(.system(size: family == .accessoryRectangular ? 15 : 20, weight: .medium, design: .serif))
+                .multilineTextAlignment(.trailing)
+                .minimumScaleFactor(0.6)
+                .lineLimit(family == .accessoryRectangular ? 3 : 6)
+            Text(entry.verse.ref).font(.system(size: 10)).foregroundStyle(.secondary)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .environment(\.layoutDirection, .rightToLeft)
+        .frame(maxWidth: .infinity, alignment: .trailing)
         .widgetAccentable()
     }
 }
@@ -148,8 +157,8 @@ struct VerseWidget: Widget {
         StaticConfiguration(kind: "TehillimVerse", provider: VerseProvider()) { entry in
             VerseView(entry: entry).containerBackground(Theme.cream, for: .widget)
         }
-        .configurationDisplayName("Tehillim verse")
-        .description("A verse that changes through the day.")
+        .configurationDisplayName("פסוק · Verse")
+        .description("פסוק מתהילים בעברית שמתחלף במשך היום.")
         .supportedFamilies([.accessoryRectangular, .systemSmall, .systemMedium])
     }
 }
