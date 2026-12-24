@@ -6,12 +6,15 @@ struct HomeScreen: View {
     @State private var showQibla = false
     @State private var showMoments = false
     @State private var banner: String?
+    @AppStorage("userName") private var userName = ""
+    @AppStorage("theme") private var themeRaw = "classic"
 
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 18) {
                     header
+                    if themeRaw == "zion" { zionBanner }
                     heroCard
                     shabbatCard
                     weekCard
@@ -60,9 +63,31 @@ struct HomeScreen: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(DayInfo.hebrewDate()).font(.caption.weight(.semibold)).foregroundStyle(Theme.gold)
-            Text(DayInfo.greeting()).font(Theme.serif(34, weight: .bold)).foregroundStyle(Theme.navy)
+            Text(userName.isEmpty ? DayInfo.greeting() : "\(DayInfo.greeting()), \(userName)").font(Theme.serif(34, weight: .bold)).foregroundStyle(Theme.navy)
         }
         .padding(.top, 6)
+    }
+
+    private var zionBanner: some View {
+        let blue = Color(red: 0.0, green: 0.22, blue: 0.72)
+        return ZStack {
+            Color.white
+            VStack(spacing: 0) {
+                Rectangle().fill(blue).frame(height: 12)
+                Spacer()
+                Rectangle().fill(blue).frame(height: 12)
+            }
+            .padding(.vertical, 12)
+            HStack(spacing: 10) {
+                Text("✡").font(.system(size: 40)).foregroundStyle(blue)
+                Text("עם ישראל חי").font(.system(size: 22, weight: .bold, design: .serif)).foregroundStyle(blue)
+            }
+            .padding(.horizontal, 14)
+            .background(Color.white)
+        }
+        .frame(height: 84)
+        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(blue.opacity(0.2), lineWidth: 1))
     }
 
     private var heroCard: some View {
