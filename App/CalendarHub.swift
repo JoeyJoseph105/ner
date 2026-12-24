@@ -91,6 +91,8 @@ struct CalendarHub: View {
 
                 addMenu
 
+                ZmanimExportCard()
+
                 if store.loading { ProgressView().frame(maxWidth: .infinity).padding(.top, 10) }
 
                 if mode == 0 { listView } else if mode == 1 { monthView } else { weekView }
@@ -249,6 +251,7 @@ struct CalendarHub: View {
                             .font(.footnote).foregroundStyle(Theme.navy.opacity(0.65))
                     }
                     ForEach(ev) { item in eventRow(item) }
+                    ZmanimCard(day: s)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
