@@ -1,13 +1,37 @@
 import SwiftUI
 
+enum AppTheme: String, CaseIterable, Identifiable {
+    case classic, night, zion
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .classic: return "Classic"
+        case .night: return "Night"
+        case .zion: return "Zion"
+        }
+    }
+    static var current: AppTheme { AppTheme(rawValue: UserDefaults.standard.string(forKey: "theme") ?? "") ?? .classic }
+    var scheme: ColorScheme { self == .night ? .dark : .light }
+}
+
 enum Theme {
-    static let gold = Color(red: 0.77, green: 0.63, blue: 0.25)
-    static let navy = Color(red: 0.04, green: 0.10, blue: 0.20)
-    static let cream = Color(red: 0.98, green: 0.97, blue: 0.94)
-    static let card = Color.white
-    static let ink = Color(red: 0.06, green: 0.09, blue: 0.17)
-    static let dusk = Color(red: 0.13, green: 0.20, blue: 0.36)
-    static let amber = Color(red: 0.93, green: 0.62, blue: 0.27)
+    private static func pick(_ classic: Color, _ night: Color, _ zion: Color) -> Color {
+        switch AppTheme.current {
+        case .classic: return classic
+        case .night: return night
+        case .zion: return zion
+        }
+    }
+    static var gold: Color { pick(Color(red: 0.77, green: 0.63, blue: 0.25), Color(red: 0.83, green: 0.69, blue: 0.28), Color(red: 0.0, green: 0.22, blue: 0.72)) }
+    /// Main text colour (dark on light themes, light on Night).
+    static var navy: Color { pick(Color(red: 0.04, green: 0.10, blue: 0.20), Color(red: 0.93, green: 0.92, blue: 0.88), Color(red: 0.02, green: 0.12, blue: 0.35)) }
+    /// A fixed dark colour for text that sits on white or gold surfaces in every theme.
+    static let onLight = Color(red: 0.04, green: 0.10, blue: 0.20)
+    static var cream: Color { pick(Color(red: 0.98, green: 0.97, blue: 0.94), Color(red: 0.05, green: 0.07, blue: 0.13), Color(red: 0.93, green: 0.96, blue: 1.0)) }
+    static var card: Color { pick(Color.white, Color(red: 0.11, green: 0.16, blue: 0.29), Color.white) }
+    static var ink: Color { pick(Color(red: 0.06, green: 0.09, blue: 0.17), Color(red: 0.03, green: 0.05, blue: 0.10), Color(red: 0.02, green: 0.16, blue: 0.45)) }
+    static var dusk: Color { pick(Color(red: 0.13, green: 0.20, blue: 0.36), Color(red: 0.16, green: 0.22, blue: 0.42), Color(red: 0.0, green: 0.22, blue: 0.72)) }
+    static var amber: Color { pick(Color(red: 0.93, green: 0.62, blue: 0.27), Color(red: 0.93, green: 0.62, blue: 0.27), Color(red: 0.45, green: 0.65, blue: 0.95)) }
 
     static func serif(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
         .system(size: size, weight: weight, design: .serif)
