@@ -98,7 +98,7 @@ struct ReaderScreen: View {
                 }
 
                 if he.isEmpty && en.isEmpty {
-                    Text("Nothing to show.").foregroundStyle(.secondary)
+                    Text("Nothing to show.").foregroundStyle(Theme.navy.opacity(0.65))
                 }
                 ForEach(0..<max(he.count, en.count), id: \.self) { i in
                     VStack(spacing: 10) {
@@ -249,7 +249,7 @@ struct TehillimScreen: View {
 
                     if tab == 0 {
                         HStack(spacing: 10) {
-                            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                            Image(systemName: "magnifyingglass").foregroundStyle(Theme.navy.opacity(0.65))
                             TextField("Search a number or a word", text: $query)
                         }
                         .padding(14)
@@ -273,7 +273,7 @@ struct TehillimScreen: View {
                                     GoldBadge(icon: "square.grid.3x3.fill")
                                     Text("All 150 psalms").font(.headline).foregroundStyle(Theme.navy)
                                     Spacer()
-                                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.navy.opacity(0.65))
                                 }
                                 .cardStyle()
                             }
@@ -327,7 +327,7 @@ struct TehillimScreen: View {
     @ViewBuilder
     private func rows(_ numbers: [Int], empty: String) -> some View {
         if numbers.isEmpty {
-            Text(empty).font(.subheadline).foregroundStyle(.secondary).padding(.top, 20)
+            Text(empty).font(.subheadline).foregroundStyle(Theme.navy.opacity(0.65)).padding(.top, 20)
         } else {
             VStack(spacing: 10) {
                 ForEach(numbers, id: \.self) { n in
@@ -347,7 +347,7 @@ struct PsalmRow: View {
                 .background(Theme.gold.opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
             Text("Psalm \(n)").font(.headline).foregroundStyle(Theme.navy)
             Spacer()
-            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+            Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.navy.opacity(0.65))
         }
         .padding(12)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 18))
@@ -394,7 +394,34 @@ struct PsalmGridScreen: View {
 
 // MARK: - Siddur
 
+struct NusachPicker: View {
+    var card = true
+    @AppStorage("nusach") private var nusach = "ashkenaz"
+    var body: some View {
+        HStack {
+            Image(systemName: "book.closed.fill").foregroundStyle(Theme.gold)
+            Text("Nusach").foregroundStyle(Theme.navy)
+            Spacer()
+            Picker("Nusach", selection: $nusach) {
+                Text("Ashkenaz").tag("ashkenaz")
+                Text("Sefard (Chasidic)").tag("sefard")
+                Text("Edot HaMizrach").tag("edot")
+            }
+            .pickerStyle(.menu).tint(Theme.gold)
+        }
+        .modifier(OptionalCard(on: card))
+    }
+}
+
+struct OptionalCard: ViewModifier {
+    let on: Bool
+    func body(content: Content) -> some View {
+        if on { content.cardStyle() } else { content }
+    }
+}
+
 struct SiddurScreen: View {
+    @AppStorage("nusach") private var nusach = "ashkenaz"
     private var services: [String] {
         var seen: [String] = []
         for s in ContentStore.siddur where !seen.contains(s.service) { seen.append(s.service) }
@@ -414,6 +441,7 @@ struct SiddurScreen: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 14) {
                     ScreenTitle(eyebrow: "Tefillah", title: "Siddur").padding(.top, 6)
+                    NusachPicker()
 
                     if ContentStore.siddur.isEmpty {
                         ForEach([PrayerContent.modehAni, PrayerContent.shema]) { p in
@@ -422,14 +450,14 @@ struct SiddurScreen: View {
                                     GoldBadge(icon: "text.book.closed.fill")
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(p.title).font(.headline).foregroundStyle(Theme.navy)
-                                        Text(p.subtitle).font(.subheadline).foregroundStyle(.secondary)
+                                        Text(p.subtitle).font(.subheadline).foregroundStyle(Theme.navy.opacity(0.65))
                                     }
                                     Spacer()
                                 }
                                 .cardStyle()
                             }
                         }
-                        Text("The full siddur wasn't bundled in this build.").font(.footnote).foregroundStyle(.secondary)
+                        Text("The full siddur wasn't bundled in this build.").font(.footnote).foregroundStyle(Theme.navy.opacity(0.65))
                     } else {
                         ForEach(services, id: \.self) { svc in
                             let items = ContentStore.siddur.filter { $0.service == svc }
@@ -449,7 +477,7 @@ struct SiddurScreen: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 24))
                             }
                         }
-                        Text("Texts from Sefaria.org.").font(.caption2).foregroundStyle(.secondary).padding(.top, 4)
+                        Text("Texts from Sefaria.org.").font(.caption2).foregroundStyle(Theme.navy.opacity(0.65)).padding(.top, 4)
                     }
                 }
                 .padding(.horizontal, 20)
@@ -480,8 +508,8 @@ struct ServiceScreen: View {
                             HStack {
                                 Text(s.title).font(.headline).foregroundStyle(Theme.navy).multilineTextAlignment(.leading)
                                 Spacer()
-                                Text(s.heTitle).font(.system(.body, design: .serif)).foregroundStyle(.secondary)
-                                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                                Text(s.heTitle).font(.system(.body, design: .serif)).foregroundStyle(Theme.navy.opacity(0.65))
+                                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.navy.opacity(0.65))
                             }
                             .padding(16)
                             .background(Theme.card, in: RoundedRectangle(cornerRadius: 18))
@@ -522,7 +550,7 @@ struct LearnScreen: View {
                         ProgressView("Loading today's learning…").padding(.top, 40)
                     } else if model.failed {
                         VStack(spacing: 12) {
-                            Text("Couldn't load today's learning.").foregroundStyle(.secondary)
+                            Text("Couldn't load today's learning.").foregroundStyle(Theme.navy.opacity(0.65))
                             Button("Try again") { Task { await model.load() } }.buttonStyle(.borderedProminent).tint(Theme.gold)
                         }
                         .padding(.top, 40)
@@ -548,15 +576,15 @@ struct LearnScreen: View {
                                     GoldBadge(icon: icon(it.kind))
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(it.kind).font(.headline).foregroundStyle(Theme.navy)
-                                        Text(it.value).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                                        Text(it.value).font(.subheadline).foregroundStyle(Theme.navy.opacity(0.65)).multilineTextAlignment(.leading)
                                     }
                                     Spacer()
-                                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.navy.opacity(0.65))
                                 }
                                 .cardStyle()
                             }
                         }
-                        Text("Texts from Sefaria.org.").font(.caption2).foregroundStyle(.secondary)
+                        Text("Texts from Sefaria.org.").font(.caption2).foregroundStyle(Theme.navy.opacity(0.65))
                     }
                 }
                 .padding(.horizontal, 20)
@@ -617,7 +645,7 @@ struct ProfileScreen: View {
                             Toggle(isOn: $vowels) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Hebrew with vowels (nikkud)").foregroundStyle(Theme.navy)
-                                    Text("Makes the Hebrew easier to read").font(.caption).foregroundStyle(.secondary)
+                                    Text("Makes the Hebrew easier to read").font(.caption).foregroundStyle(Theme.navy.opacity(0.65))
                                 }
                             }
                             .tint(Theme.gold)
@@ -626,9 +654,9 @@ struct ProfileScreen: View {
                                 .environment(\.layoutDirection, .rightToLeft)
                                 .frame(maxWidth: .infinity)
                             HStack {
-                                Image(systemName: "textformat.size.smaller").foregroundStyle(.secondary)
+                                Image(systemName: "textformat.size.smaller").foregroundStyle(Theme.navy.opacity(0.65))
                                 Slider(value: $size, in: 20...40, step: 2).tint(Theme.gold)
-                                Image(systemName: "textformat.size.larger").foregroundStyle(.secondary)
+                                Image(systemName: "textformat.size.larger").foregroundStyle(Theme.navy.opacity(0.65))
                             }
                         }
                         .padding(16)
@@ -650,12 +678,12 @@ struct ProfileScreen: View {
                         }
                         .buttonStyle(.plain)
                         if let savedMessage {
-                            Text(savedMessage).font(.caption).foregroundStyle(.secondary)
+                            Text(savedMessage).font(.caption).foregroundStyle(Theme.navy.opacity(0.65))
                         }
                     }
 
                     Text("Candle lighting and Havdalah times from Hebcal.com (CC BY 4.0). Texts from Sefaria.org.")
-                        .font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center).padding(.top, 6)
+                        .font(.caption2).foregroundStyle(Theme.navy.opacity(0.65)).multilineTextAlignment(.center).padding(.top, 6)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 30)
@@ -703,7 +731,7 @@ struct ProfileScreen: View {
         VStack(spacing: 4) {
             Text(value).font(.system(size: 22, weight: .bold, design: .rounded)).foregroundStyle(Theme.navy)
                 .minimumScaleFactor(0.7).lineLimit(1)
-            Text(label).font(.caption2).foregroundStyle(.secondary)
+            Text(label).font(.caption2).foregroundStyle(Theme.navy.opacity(0.65))
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)
@@ -715,8 +743,8 @@ struct ProfileScreen: View {
             Image(systemName: icon).foregroundStyle(Theme.gold).frame(width: 28)
             Text(title).foregroundStyle(Theme.navy)
             Spacer()
-            if let detail { Text(detail).font(.subheadline).foregroundStyle(.secondary) }
-            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+            if let detail { Text(detail).font(.subheadline).foregroundStyle(Theme.navy.opacity(0.65)) }
+            Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.navy.opacity(0.65))
         }
         .padding(16)
         .frame(maxWidth: .infinity)
