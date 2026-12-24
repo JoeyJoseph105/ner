@@ -156,6 +156,7 @@ struct SettingsScreen: View {
 
                 section("Listening") {
                     VStack(alignment: .leading, spacing: 12) {
+                        NusachPicker(card: false)
                         HStack {
                             Image(systemName: "speaker.wave.2.fill").foregroundStyle(Theme.gold).frame(width: 28)
                             Text("Pronunciation").foregroundStyle(Theme.navy)
