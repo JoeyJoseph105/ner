@@ -270,7 +270,7 @@ struct ParshaScreen: View {
         let hits = ParshaBank.find(name)
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 16) {
-                ScreenTitle(eyebrow: "This week", title: name.isEmpty ? "Parsha" : "Parashat " + name)
+                ScreenTitle(eyebrow: "This week", title: name.isEmpty ? "Parsha" : "Parashat " + name, inset: false)
                     .padding(.top, 6)
                 if let he = model.window?.parashaHebrew {
                     Text(he).font(.system(size: 34, weight: .bold, design: .serif)).foregroundStyle(Theme.navy)
@@ -281,9 +281,9 @@ struct ParshaScreen: View {
                 }
                 ForEach(Array(hits.enumerated()), id: \.offset) { _, p in
                     VStack(alignment: .leading, spacing: 8) {
-                        Label("What it is about", systemImage: "book.fill")
+                        Label("The story · הסיפור", systemImage: "book.fill")
                             .font(.caption.weight(.semibold)).foregroundStyle(Theme.gold)
-                        Text(p.theme).font(.body).foregroundStyle(Theme.navy)
+                        Text(p.aliases.compactMap { ParshaStories.table[ParshaBank.norm($0)] }.first ?? p.theme).font(.body).lineSpacing(3).foregroundStyle(Theme.navy)
                     }
                     .cardStyle()
                     VStack(alignment: .leading, spacing: 8) {
@@ -312,7 +312,7 @@ struct PlanLinks: View {
     var body: some View {
         VStack(spacing: 12) {
             NavigationLink { ParshaScreen() } label: { card("book.pages.fill", "This week's parsha", "What it is about and how to use it") }
-            NavigationLink { CalendarScreen() } label: { card("calendar", "Chagim and Yom Tov", "Work-free days for your location") }
+            NavigationLink { CalendarHub() } label: { card("calendar", "Chagim and Yom Tov", "Work-free days for your location") }
         }
         .buttonStyle(.plain)
     }
