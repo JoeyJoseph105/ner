@@ -66,7 +66,7 @@ struct ProfileHub: View {
 
     private var shabbatCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label(model.location?.name ?? "Shabbat", systemImage: "moon.stars.fill").font(.headline).foregroundStyle(Theme.gold)
+            Label(model.location?.name ?? "Shabbat", systemImage: "moon.stars.fill").font(.headline).foregroundStyle(Theme.onDark)
             if let w = model.window {
                 let f = DateFormatter.clock(model.location?.tzid)
                 HStack {
