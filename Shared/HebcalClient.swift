@@ -88,7 +88,8 @@ enum ShabbatRepository {
         // Optional: use Chabad.org's published London times instead of Hebcal's calculated ones.
         if SharedStore.timesSource == "chabad", location.name.lowercased().contains("london") {
             let chabad = await ChabadClient.fetch(locationId: 300)
-            if let first = chabad.map(.date).min(), let last = chabad.map(.date).max() {
+            let dates = chabad.map { $0.date }
+            if let first = dates.min(), let last = dates.max() {
                 all.removeAll { ($0.kind == .candles || $0.kind == .havdalah) && $0.date >= first.addingTimeInterval(-86_400) && $0.date <= last.addingTimeInterval(86_400) }
                 all.append(contentsOf: chabad)
             }
