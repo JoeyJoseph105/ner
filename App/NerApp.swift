@@ -9,6 +9,7 @@ struct NerApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(model)
+                .preferredColorScheme(.light)
                 .task { await model.bootstrap() }
         }
     }
@@ -42,7 +43,8 @@ final class AppModel: ObservableObject {
     func refresh(force: Bool) async {
         await ShabbatRepository.refreshIfNeeded(force: force)
         window = SharedStore.relevantWindow()
-        if let window { await Reminders.schedule(for: SharedStore.windows(), first: window) }
+        let remindersOn = UserDefaults.standard.object(forKey: "remindersOn") as? Bool ?? true
+        if remindersOn, let window { await Reminders.schedule(for: SharedStore.windows(), first: window) }
         WidgetCenter.shared.reloadAllTimelines()
     }
 
@@ -54,14 +56,20 @@ final class AppModel: ObservableObject {
 }
 
 struct RootView: View {
+    @EnvironmentObject var model: AppModel
+    @Environment(\.scenePhase) private var phase
     var body: some View {
         TabView {
-            HomeView().tabItem { Label("Home", systemImage: "house.fill") }
+            HomeScreen().tabItem { Label("Home", systemImage: "house.fill") }
             TehillimScreen().tabItem { Label("Tehillim", systemImage: "books.vertical.fill") }
             SiddurScreen().tabItem { Label("Siddur", systemImage: "text.book.closed.fill") }
             LearnScreen().tabItem { Label("Learn", systemImage: "lightbulb.fill") }
-            ProfileScreen().tabItem { Label("Profile", systemImage: "person.fill") }
+            ProfileHub().tabItem { Label("Profile", systemImage: "person.fill") }
         }
         .tint(Theme.gold)
+        .preferredColorScheme(.light)
+        .onChange(of: phase) { _, p in
+            if p == .active { model.streak = Streak.current; model.todayDone = Streak.isTodayDone }
+        }
     }
 }
