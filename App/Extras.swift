@@ -108,9 +108,9 @@ struct QiblaView: View {
             }
             .frame(width: 300, height: 300)
             if let b = compass.bearing {
-                Text("Jerusalem is \(Int(b))° from north").font(.footnote).foregroundStyle(.secondary)
+                Text("Jerusalem is \(Int(b))° from north").font(.footnote).foregroundStyle(Theme.navy.opacity(0.65))
             }
-            if let s = compass.status { Text(s).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center) }
+            if let s = compass.status { Text(s).font(.footnote).foregroundStyle(Theme.navy.opacity(0.65)).multilineTextAlignment(.center) }
             Spacer(minLength: 0)
         }
         .padding(20)
@@ -341,7 +341,7 @@ struct TehillimHub: View {
     @ViewBuilder
     private func psalmRows(_ numbers: [Int], empty: String) -> some View {
         if numbers.isEmpty {
-            Text(empty).font(.subheadline).foregroundStyle(.secondary).padding(.top, 20)
+            Text(empty).font(.subheadline).foregroundStyle(Theme.navy.opacity(0.65)).padding(.top, 20)
         } else {
             VStack(spacing: 10) {
                 ForEach(numbers, id: \.self) { n in
@@ -349,7 +349,7 @@ struct TehillimHub: View {
                         HStack {
                             Text("Psalm \(n)").foregroundStyle(Theme.navy)
                             Spacer()
-                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.navy.opacity(0.65))
                         }
                         .padding(16)
                         .background(Theme.card, in: RoundedRectangle(cornerRadius: 16))
