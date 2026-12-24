@@ -135,10 +135,12 @@ struct ReaderScreen: View {
                     .overlay(RoundedRectangle(cornerRadius: 22).stroke(Theme.gold, lineWidth: speech.current == i ? 2 : 0))
                     .shadow(color: .black.opacity(0.04), radius: 8, y: 2)
                 }
+                if let ins = Insights.lookup(title) { InsightPanel(insight: ins) }
             }
             .padding(20)
         }
         .creditsStreakOnScroll()
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { ShareLink(item: title + "\n\n" + he.joined(separator: "\n") + "\n\n" + en.joined(separator: "\n")) } }
         .onDisappear { speech.stop() }
         .background(Theme.cream.ignoresSafeArea())
         .navigationTitle(title)
@@ -455,6 +457,7 @@ struct SiddurScreen: View {
                 VStack(spacing: 14) {
                     ScreenTitle(eyebrow: "Tefillah", title: "Siddur", he: "סידור").padding(.top, 6)
                     NusachPicker()
+                    ZmanimCard()
 
                     if ContentStore.siddur.isEmpty {
                         ForEach([PrayerContent.modehAni, PrayerContent.shema]) { p in
