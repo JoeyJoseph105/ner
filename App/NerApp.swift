@@ -4,12 +4,14 @@ import WidgetKit
 @main
 struct NerApp: App {
     @StateObject private var model = AppModel()
+    @AppStorage("theme") private var themeRaw = "classic"
 
     var body: some Scene {
         WindowGroup {
             RootView()
+                .id(themeRaw)
                 .environmentObject(model)
-                .preferredColorScheme(.light)
+                .preferredColorScheme((AppTheme(rawValue: themeRaw) ?? .classic).scheme)
                 .task { await model.bootstrap() }
         }
     }
@@ -67,7 +69,6 @@ struct RootView: View {
             ProfileHub().tabItem { Label("Profile", systemImage: "person.fill") }
         }
         .tint(Theme.gold)
-        .preferredColorScheme(.light)
         .onChange(of: phase) { _, p in
             if p == .active { model.streak = Streak.current; model.todayDone = Streak.isTodayDone }
         }
