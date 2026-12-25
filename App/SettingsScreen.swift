@@ -20,6 +20,8 @@ struct ProfileHub: View {
                     }
                     .padding(.top, 6)
 
+                    ProfileAvatarHeader()
+
                     HStack(spacing: 12) {
                         stat("\(model.streak)", "Day streak")
                         stat("\(SharedStore.completedDays.count)", "Sessions")
@@ -27,6 +29,8 @@ struct ProfileHub: View {
                     }
 
                     shabbatCard
+
+                    ProfileExtras()
 
                     VStack(spacing: 10) {
                         NavigationLink { SettingsScreen() } label: {
