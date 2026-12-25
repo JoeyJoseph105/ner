@@ -133,6 +133,7 @@ jobs:
           <a href="itms-services://?action=download-manifest&url=${BASE}/manifest.plist">Install</a>
           <p style="margin-top:40px;font-size:13px;opacity:.6">Build ${GITHUB_RUN_NUMBER}</p></body></html>
           HTML
+          cp web/privacy.html web/terms.html web/support.html site/
 
       - name: Keep the IPA for USB-C install
         uses: actions/upload-artifact@v4
