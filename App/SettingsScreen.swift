@@ -1,7 +1,7 @@
 import SwiftUI
 import UserNotifications
 
-struct ProfileHub: View {
+struct ProfileHubOld: View {
     @EnvironmentObject var model: AppModel
     @State private var showQibla = false
     @State private var savedMessage: String?
@@ -118,7 +118,7 @@ struct ProfileHub: View {
     }
 }
 
-struct SettingsScreen: View {
+struct SettingsScreenOld: View {
     @EnvironmentObject var model: AppModel
     @AppStorage("hebrewVowels") private var vowels = true
     @AppStorage("hebrewSize") private var size = 26.0
