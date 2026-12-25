@@ -71,10 +71,8 @@ struct ReaderScreen: View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 14) {
                 ScrollCreditMarker()
-                Picker("Language", selection: $mode) {
-                    Text("עברית").tag(0); Text("English").tag(1); Text("Both").tag(2)
-                }
-                .pickerStyle(.segmented)
+                ReaderHeader(title: title)
+                LangPill(mode: $mode)
 
                 if mode != 1 {
                     Toggle(isOn: $vowels) {
@@ -140,8 +138,9 @@ struct ReaderScreen: View {
             .padding(20)
         }
         .creditsStreakOnScroll()
+        .onAppear { ActivityLog.begin(title) }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { ShareLink(item: title + "\n\n" + he.joined(separator: "\n") + "\n\n" + en.joined(separator: "\n")) } }
-        .onDisappear { speech.stop() }
+        .onDisappear { speech.stop(); ActivityLog.end(title) }
         .background(Theme.cream.ignoresSafeArea())
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
