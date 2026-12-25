@@ -459,8 +459,7 @@ struct FeedbackScreen: View {
 
     private var whatsappURL: URL? {
         var c = URLComponents(string: "https://wa.me/447466673666")
-        c?.queryItems = [URLQueryItem(name: "text", value: "Ner: " + heading + "
-" + body_)]
+        c?.queryItems = [URLQueryItem(name: "text", value: "Ner: " + heading + "\n" + body_)]
         return c?.url
     }
 
