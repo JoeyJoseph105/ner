@@ -86,7 +86,7 @@ enum ShabbatRepository {
         guard !all.isEmpty else { return }          // keep old cache if offline
 
         // Optional: use Chabad.org's published London times instead of Hebcal's calculated ones.
-        if SharedStore.timesSource == "chabad", location.name.lowercased().contains("london") {
+        if false { // Chabad.org source removed for the public release
             let chabad = await ChabadClient.fetch(locationId: 300)
             let dates = chabad.map { $0.date }
             if let first = dates.min(), let last = dates.max() {
