@@ -155,6 +155,7 @@ struct ProfileExtras: View {
         VStack(spacing: 10) {
             NavigationLink { EditProfileScreen() } label: { PlusRow(icon: "pencil", tint: .blue, title: "Edit profile · עריכת פרופיל") }
             NavigationLink { ProgressInsightsScreen() } label: { PlusRow(icon: "chart.line.uptrend.xyaxis", tint: .orange, title: "More insights · התקדמות") }
+            NavigationLink { SettingsScreen() } label: { PlusRow(icon: "gearshape.fill", tint: .gray, title: "Settings · הגדרות") }
             NavigationLink { ExportTimesScreen() } label: { PlusRow(icon: "calendar.badge.plus", tint: Theme.gold, title: "Export times to calendar · ייצוא ליומן") }
             ShareLink(item: URL(string: "https://joeyjoseph105.github.io/ner/")!) { PlusRow(icon: "heart.fill", tint: .red, title: "Share Ner") }
             NavigationLink { FeedbackScreen(kind: .feature) } label: { PlusRow(icon: "lightbulb.fill", tint: .yellow, title: "Feature request / feedback") }
@@ -450,6 +451,19 @@ struct FeedbackScreen: View {
         return text + "\n\n---\nNer " + v + " (" + b + "), iOS " + UIDevice.current.systemVersion + ", " + UIDevice.current.model
     }
 
+    private var mailURL: URL? {
+        var c = URLComponents(string: "mailto:shaijoseph15@hotmail.co.uk")
+        c?.queryItems = [URLQueryItem(name: "subject", value: "Ner: " + heading), URLQueryItem(name: "body", value: body_)]
+        return c?.url
+    }
+
+    private var whatsappURL: URL? {
+        var c = URLComponents(string: "https://wa.me/447466673666")
+        c?.queryItems = [URLQueryItem(name: "text", value: "Ner: " + heading + "
+" + body_)]
+        return c?.url
+    }
+
     private var issueURL: URL? {
         var c = URLComponents(string: "https://github.com/JoeyJoseph105/ner/issues/new")
         c?.queryItems = [
@@ -469,19 +483,21 @@ struct FeedbackScreen: View {
                     .frame(minHeight: 180)
                     .padding(12)
                     .background(Theme.card, in: RoundedRectangle(cornerRadius: 18))
-                Text("Ner has no server, so nothing is sent automatically. Share it with whoever looks after the app, or open it as a GitHub issue. Issues on GitHub are public, so leave out anything private.")
+                Text("Your message opens in your email or WhatsApp, ready to send. Nothing leaves the app until you press send there.")
                     .font(.footnote).foregroundStyle(Theme.navy.opacity(0.6))
-                ShareLink(item: body_) {
-                    Label("Share message", systemImage: "square.and.arrow.up")
+                Button {
+                    if let u = mailURL { openURL(u) }
+                } label: {
+                    Label("Send by email", systemImage: "envelope.fill")
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.onLight)
                         .frame(maxWidth: .infinity).padding(.vertical, 14)
                         .background(Theme.gold, in: RoundedRectangle(cornerRadius: 16))
                 }
                 .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 Button {
-                    if let u = issueURL { openURL(u) }
+                    if let u = whatsappURL { openURL(u) }
                 } label: {
-                    Label("Open as GitHub issue", systemImage: "arrow.up.right.square")
+                    Label("Send on WhatsApp", systemImage: "message.fill")
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.navy)
                         .frame(maxWidth: .infinity).padding(.vertical, 14)
                         .background(Theme.card, in: RoundedRectangle(cornerRadius: 16))
