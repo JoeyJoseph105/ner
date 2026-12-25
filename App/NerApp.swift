@@ -69,6 +69,11 @@ struct RootView: View {
             ProfileHub().tabItem { Label("Profile", systemImage: "person.fill") }
         }
         .tint(Theme.gold)
+        .overlay(alignment: .top) {
+            Color.clear.frame(height: 0)
+                .background(Theme.cream.ignoresSafeArea(edges: .top))
+                .allowsHitTesting(false)
+        }
         .onChange(of: phase) { _, p in
             if p == .active { model.streak = Streak.current; model.todayDone = Streak.isTodayDone }
         }
