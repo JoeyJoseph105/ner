@@ -91,7 +91,6 @@ struct CalendarHub: View {
 
                 addMenu
 
-                ZmanimExportCard()
 
                 if store.loading { ProgressView().frame(maxWidth: .infinity).padding(.top, 10) }
 
