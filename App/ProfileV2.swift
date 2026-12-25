@@ -143,7 +143,7 @@ struct SettingsScreen: View {
         Pronunciation.allCases.first(where: { $0.rawValue == pronunciation })?.title ?? "Israeli"
     }
 
-    private var sourceTitle: String { timesSource == "chabad" ? "Chabad.org (London)" : "Hebcal" }
+    private var sourceTitle: String { "Hebcal" }
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -228,7 +228,6 @@ struct SettingsScreen: View {
                     menuLine("clock.badge.checkmark", "Times from", value: sourceTitle) {
                         Picker("Source", selection: $timesSource) {
                             Text("Hebcal").tag("hebcal")
-                            Text("Chabad.org (London)").tag("chabad")
                         }
                     }
                     divider
