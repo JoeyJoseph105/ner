@@ -8,7 +8,7 @@ struct NerApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            OnboardingGate()
                 .id(themeRaw)
                 .environmentObject(model)
                 .preferredColorScheme((AppTheme(rawValue: themeRaw) ?? .classic).scheme)
