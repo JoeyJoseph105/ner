@@ -181,6 +181,7 @@ struct EditProfileScreen: View {
     @AppStorage("userName") private var name = ""
     @AppStorage("gender") private var gender = "none"
     @AppStorage("avatarVersion") private var version = 0
+    @AppStorage("userEmail") private var email = ""
     @State private var item: PhotosPickerItem?
 
     private let genders: [(String, String)] = [("man", "Man · גבר"), ("woman", "Woman · אישה"), ("other", "Non-binary / another identity"), ("none", "Prefer not to say")]
@@ -204,6 +205,12 @@ struct EditProfileScreen: View {
                 label("Name · שם")
                 TextField("Your name", text: $name)
                     .padding(16).background(Theme.card, in: RoundedRectangle(cornerRadius: 18)).foregroundStyle(Theme.navy)
+
+                label("Email (optional)")
+                TextField("name@example.com", text: $email)
+                    .keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .padding(16).background(Theme.card, in: RoundedRectangle(cornerRadius: 18)).foregroundStyle(Theme.navy)
+                Text("Kept only on this phone.").font(.footnote).foregroundStyle(Theme.navy.opacity(0.6))
 
                 label("Gender")
                 Text("Only used on this phone, to address you correctly in Hebrew.")
