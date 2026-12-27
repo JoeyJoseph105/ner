@@ -102,6 +102,7 @@ jobs:
           for P in "$APP/Info.plist" "$APPEX/Info.plist"; do
             /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${GITHUB_RUN_NUMBER}" "$P"
           done
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$APP/Info.plist" || /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" "$APP/Info.plist"
           cp "$RUNNER_TEMP/widget.mobileprovision" "$APPEX/embedded.mobileprovision"
           codesign --force --sign "$IDENT" --keychain "$KC" --entitlements "$RUNNER_TEMP/widget.entitlements" --timestamp=none "$APPEX"
           cp "$RUNNER_TEMP/app.mobileprovision" "$APP/embedded.mobileprovision"
