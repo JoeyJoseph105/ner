@@ -3,7 +3,7 @@ import PhotosUI
 
 /// Shows the welcome flow once, then the main app.
 struct OnboardingGate: View {
-    @AppStorage("onboarded") private var onboarded = false
+    @AppStorage("onboardedV2") private var onboarded = false
     var body: some View {
         if onboarded { RootView() } else { OnboardingView { onboarded = true } }
     }
